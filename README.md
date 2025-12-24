@@ -29,43 +29,6 @@ The architecture is extensible and designed to support additional languages with
 
 ---
 
-## 🏗️ System Architecture
-
-Frontend (HTML + JS)
-|
-v
-FastAPI Backend
-|
-├── Language Detection
-├── Language-Specific Structure Extraction
-├── Prompt Engineering (Beginner / Mentor)
-└── Local LLM (Ollama)
-
-
----
-
-## 📁 Project Structure
-
-explain-my-code-ai/
-│
-├── backend/
-│ ├── main.py
-│ ├── schemas.py
-│ ├── language_detector.py
-│ ├── prompts.py
-│ ├── llm.py
-│ ├── structure_extractors/
-│ │ ├── python_parser.py
-│ │ ├── c_parser.py
-│ │ └── java_parser.py
-│
-├── frontend/
-│ └── index.html
-│
-└── README.md
-
-
----
 
 ## 🧩 How It Works
 
