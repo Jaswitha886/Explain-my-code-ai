@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Explain My Code AI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --accent: #38bdf8;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --border: #1f2933;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: radial-gradient(circle at top, #1e293b, var(--bg));
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 40px;
+    }
+
+    .container {
+      max-width: 1000px;
+      width: 100%;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    p.subtitle {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .section {
+      margin-top: 28px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    textarea {
+      width: 100%;
+      height: 220px;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      color: var(--text);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.9rem;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-top: 16px;
+    }
+
+    select {
+      background: #020617;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    button {
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      color: #020617;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .output {
+      margin-top: 28px;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      white-space: pre-wrap;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #020617;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .footer {
+      margin-top: 24px;
+      text-align: right;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Explain My Code AI</h1>
+    <p class="subtitle">
+      Understand code the way a senior developer explains it.
+    </p>
+
+    <div class="section">
+      <label for="codeInput">Paste your code</label>
+      <textarea id="codeInput" placeholder="Paste Python, C, or Java code here..."></textarea>
+    </div>
+
+    <div class="controls">
+      <select id="mode">
+        <option value="beginner">Beginner Mode</option>
+        <option value="mentor">Mentor Mode</option>
+      </select>
+      <button onclick="explainCode()">Explain Code</button>
+    </div>
+
+    <div class="section">
+      <div class="badge" id="languageBadge">Detected Language: —</div>
+      <div class="output" id="output">Waiting for input…</div>
+    </div>
+
+    <div class="footer">
+      Local AI • FastAPI • Ollama
+    </div>
+  </div>
+
+  <script>
+    async function explainCode() {
+      const code = document.getElementById("codeInput").value;
+      const mode = document.getElementById("mode").value;
+      const output = document.getElementById("output");
+      const badge = document.getElementById("languageBadge");
+
+      if (!code.trim()) {
+        output.textContent = "Please paste some code first.";
+        return;
+      }
+
+      badge.textContent = "Detecting language…";
+      output.textContent = "Analyzing code like a senior developer…";
+
+      try {
+        const response = await fetch("http://127.0.0.1:8000/explain", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code, mode })
+        });
+
+        const data = await response.json();
+
+        badge.textContent = `Detected Language: ${data.language.toUpperCase()}`;
+        output.textContent = data.explanation;
+
+      } catch (err) {
+        badge.textContent = "Error";
+        output.textContent = "Could not connect to backend.";
+      }
+    }
+  </script>
+</body>
+</html>
